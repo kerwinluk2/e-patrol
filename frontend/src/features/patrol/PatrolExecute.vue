@@ -62,10 +62,15 @@ async function handleNFCTag(uid) {
   error.value = ''
   try {
     await patrol.verifyCheckpoint(instance.value.id, activePointId.value, { nfc_uid: uid })
-    await loadInstance()
     activePointId.value = null
+    await loadInstance()
   } catch (e) {
-    error.value = e.message
+    if (e.message.includes('Offline')) {
+      activePointId.value = null
+      await loadInstance()
+    } else {
+      error.value = e.message
+    }
   } finally {
     checkingIn.value = false
   }
@@ -77,10 +82,15 @@ async function handleQRToken(token) {
   error.value = ''
   try {
     await patrol.verifyCheckpoint(instance.value.id, activePointId.value, { qr_token: token })
-    await loadInstance()
     activePointId.value = null
+    await loadInstance()
   } catch (e) {
-    error.value = e.message
+    if (e.message.includes('Offline')) {
+      activePointId.value = null
+      await loadInstance()
+    } else {
+      error.value = e.message
+    }
   } finally {
     checkingIn.value = false
   }
@@ -91,13 +101,21 @@ async function handleSkip() {
   error.value = ''
   try {
     await patrol.skipPoint(instance.value.id, activePointId.value, skipReasonCode.value, skipReasonText.value)
-    await loadInstance()
     activePointId.value = null
     showSkipModal.value = false
     skipReasonCode.value = ''
     skipReasonText.value = ''
+    await loadInstance()
   } catch (e) {
-    error.value = e.message
+    if (e.message.includes('Offline')) {
+      activePointId.value = null
+      showSkipModal.value = false
+      skipReasonCode.value = ''
+      skipReasonText.value = ''
+      await loadInstance()
+    } else {
+      error.value = e.message
+    }
   } finally {
     checkingIn.value = false
   }

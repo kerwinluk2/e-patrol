@@ -28,6 +28,10 @@ class RouteStatusCalculator
             return RouteStatus::NOT_STARTED;
         }
 
+        // If there are checkpoints but not all are checked in, and no failure conditions are met yet
+        $hasPending = $checkpoints->contains(fn($cp) => in_array($cp->status, [PointStatus::INVALID]));
+
+
         // Check for INVALID_SEQUENCE (highest priority)
         $hasInvalidSequence = $checkpoints->contains(fn($cp) => $cp->status === PointStatus::INVALID_SEQUENCE);
         if ($hasInvalidSequence) {
@@ -35,7 +39,7 @@ class RouteStatusCalculator
         }
 
         // Check for MISSED or SKIPPED_WITH_REASON on mandatory route
-        if ($route->sequence_mode === 'MANDATORY') {
+        if ($route->sequence_mode === \App\Enums\SequenceMode::MANDATORY) {
             $hasFailedMandatory = $checkpoints->contains(fn($cp) => 
                 $cp->status === PointStatus::MISSED || 
                 $cp->status === PointStatus::SKIPPED_WITH_REASON
@@ -43,6 +47,10 @@ class RouteStatusCalculator
             if ($hasFailedMandatory) {
                 return RouteStatus::FAILED_MISSED_POINT;
             }
+        }
+
+        if ($hasPending) {
+            return RouteStatus::IN_PROGRESS;
         }
 
         // Check for LATE

@@ -40,7 +40,7 @@ class PatrolRoute extends Model
 
     public function patrolPoints(): BelongsToMany
     {
-        return $this->belongsToMany(PatrolPoint::class, 'patrol_route_points')
+        return $this->belongsToMany(PatrolPoint::class, 'patrol_route_points', 'route_id', 'patrol_point_id')
             ->withPivot('sequence')
             ->orderBy('patrol_route_points.sequence');
     }
