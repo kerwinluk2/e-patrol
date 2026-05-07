@@ -66,6 +66,14 @@ export const usePatrolStore = defineStore('patrol', () => {
         patrol_point_id: pointId,
         ...payload
       })
+      if (currentInstance.value?.id === instanceId) {
+         const cp = currentInstance.value.checkpoints.find(c => c.patrol_point_id === pointId)
+         if (cp) {
+             cp.status = 'ON_TIME'
+             cp.checkin_time = new Date().toISOString()
+         }
+         await cachePatrolInstance(currentInstance.value)
+      }
       throw new Error('Offline - checkpoint queued')
     }
   }
@@ -77,6 +85,9 @@ export const usePatrolStore = defineStore('patrol', () => {
         skip_reason_code: reasonCode,
         skip_reason_text: reasonText
       })
+      if (currentInstance.value?.id === instanceId) {
+        currentInstance.value = data.patrol_instance || currentInstance.value
+      }
       return data
     } catch (e) {
       await queueOfflineOperation({
@@ -86,6 +97,15 @@ export const usePatrolStore = defineStore('patrol', () => {
         skip_reason_code: reasonCode,
         skip_reason_text: reasonText
       })
+      if (currentInstance.value?.id === instanceId) {
+         const cp = currentInstance.value.checkpoints.find(c => c.patrol_point_id === pointId)
+         if (cp) {
+             cp.status = 'SKIPPED_WITH_REASON'
+             cp.skip_reason_code = reasonCode
+             cp.checkin_time = new Date().toISOString()
+         }
+         await cachePatrolInstance(currentInstance.value)
+      }
       throw new Error('Offline - skip queued')
     }
   }

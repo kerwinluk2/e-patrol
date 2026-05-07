@@ -33,7 +33,7 @@ class RouteRuleEngine
 
         $checkedInPoints = PatrolCheckpoint::where('patrol_instance_id', $instance->id)
             ->whereIn('patrol_point_id', $previousPoints)
-            ->whereNotIn('status', [PointStatus::SKIPPED_WITH_REASON])
+            ->whereNotIn('status', [PointStatus::INVALID, PointStatus::MISSED])
             ->pluck('patrol_point_id');
 
         return $checkedInPoints->count() === $previousPoints->count();
